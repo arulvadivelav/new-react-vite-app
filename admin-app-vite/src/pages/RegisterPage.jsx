@@ -1,151 +1,17 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   CircularProgress,
   Snackbar,
   Alert,
 } from "@mui/material";
-
-import PersonOutline from "@mui/icons-material/PersonOutline";
-import CheckCircleOutline from "@mui/icons-material/CheckCircleOutline";
-import ArrowForward from "@mui/icons-material/ArrowForward";
-import ArrowBack from "@mui/icons-material/ArrowBack";
-import AssignmentOutlined from "@mui/icons-material/AssignmentOutlined";
-import FavoriteBorderOutlined from "@mui/icons-material/FavoriteBorderOutlined";
-import LockOutlined from "@mui/icons-material/LockOutlined";
-import InputField from "../components/InputField";
-import SelectField from "../components/SelectField";
-import CheckboxGroup from "../components/CheckboxGroup";
-import FormWrapper from "../components/FormWrapper";
+import {
+  ArrowForward,
+  ArrowBack,
+  LockOutlined,
+  CheckCircle,
+} from "@mui/icons-material";
 import "../styles/Register.css";
-
-// Step configuration extracted from form
-const steps = [
-  {
-    name: "Basic Info",
-    desc: "Personal information",
-    icon: <PersonOutline />,
-    fields: ["first_name", "last_name", "date_of_birth", "gender", "marital_status", "religion", "subcaste"]
-  },
-  {
-    name: "Profile Details", 
-    desc: "Professional details",
-    icon: <AssignmentOutlined />,
-    fields: ["age", "phone", "occupation", "interests", "languages"]
-  },
-  {
-    name: "Preferences",
-    desc: "Preferences & expectations", 
-    icon: <FavoriteBorderOutlined />,
-    fields: ["height", "weight", "religion", "education", "expectations", "lifestyle"]
-  }
-];
-
-// Form field configurations
-const formConfig = {
-  step1: {
-    first_name: { type: "text", placeholder: "First Name", required: true },
-    last_name: { type: "text", placeholder: "Last Name", required: true },
-    date_of_birth: { type: "date", placeholder: "Date Of Birth", required: true },
-    gender: { type: "select", placeholder: "Select Gender", required: true, 
-      options: [,
-        { label: "Male", value: "male" },
-        { label: "Female", value: "female" },
-        { label: "Other", value: "other" },
-      ] },
-    marital_status: { type: "select", placeholder: "Select Marital Status", required: true,
-      options: [
-        { label: "Single", value: "single" },
-        { label: "Divorced", value: "divorced" },
-        { label: "Widowed", value: "widowed" },
-      ] },
-    religion: { type: "select", placeholder: "Select religion", required: true,
-      options: [
-        { label: "Hindu", value: "hindu" },
-        { label: "Christian", value: "christian" }
-      ] },
-    subcaste: { type: "select", placeholder: "Select subcaste", required: true,
-      options: [
-      { label: "Karukku Pattaiyathar", value: "karukku_pattaiyathar" },
-      { label: "Melnattar", value: "melnattar" },
-      { label: "Nattathi Nadar", value: "nattathi_nadar" },
-      { label: "Kodikal Nadar", value: "kodikal_nadar" },
-      { label: "Kalla Nadar", value: "kalla_nadar" },
-      { label: "Gramani", value: "gramani" },
-      { label: "Chetty Nadar", value: "chetty_nadar" },
-      { label: "Pandya Vamsam Nadars", value: "pandya_vamsam_nadars" },
-      { label: "Kongu Nadar", value: "kongu_nadar" }
-    ] }
-  },
-  step2: {
-    phone: { type: "tel", placeholder: "Phone Number", required: true },
-    occupation: { type: "select", placeholder: "Select Occupation", required: true,
-      options: [
-        { label: "Select Occupation", value: "" },
-        { label: "Software Engineer", value: "engineer" },
-        { label: "Doctor", value: "doctor" },
-        { label: "Teacher", value: "teacher" },
-        { label: "Business", value: "business" },
-        { label: "Student", value: "student" },
-        { label: "Other", value: "other" },
-      ] },
-    interests: { type: "checkbox", label: "Interests", required: true,
-      options: [
-        { label: "✈️ Travel", value: "travel" },
-        { label: "📖 Reading", value: "reading" },
-        { label: "🎬 Movies", value: "movies" },
-        { label: "🍳 Cooking", value: "cooking" },
-        { label: "🎮 Gaming", value: "gaming" },
-      ] },
-    languages: { type: "checkbox", label: "Languages Known", required: true,
-      options: [
-        { label: "English", value: "english" },
-        { label: "Hindi", value: "hindi" },
-        { label: "Tamil", value: "tamil" },
-        { label: "Telugu", value: "telugu" },
-        { label: "Spanish", value: "spanish" },
-      ] }
-  },
-  step3: {
-    height: { type: "number", placeholder: "Height (cm)", required: true },
-    weight: { type: "number", placeholder: "Weight (kg)", required: true },
-    religion: { type: "select", placeholder: "Select Religion", required: true,
-      options: [
-        { label: "Select Religion", value: "" },
-        { label: "Hindu", value: "hindu" },
-        { label: "Christian", value: "christian" },
-        { label: "Muslim", value: "muslim" },
-        { label: "Sikh", value: "sikh" },
-        { label: "Buddhist", value: "buddhist" },
-        { label: "Other", value: "other" },
-      ] },
-    education: { type: "select", placeholder: "Select Education", required: true,
-      options: [
-        { label: "Select Education", value: "" },
-        { label: "High School", value: "highschool" },
-        { label: "Bachelor's Degree", value: "graduate" },
-        { label: "Master's Degree", value: "pg" },
-        { label: "PhD", value: "phd" },
-        { label: "Diploma", value: "diploma" },
-      ] },
-    expectations: { type: "checkbox", label: "Expectations", required: true,
-      options: [
-        { label: "💼 Good Job", value: "job" },
-        { label: "👨‍👩‍👧‍👦 Family", value: "family" },
-        { label: "💰 Financial Stability", value: "financial" },
-        { label: "🏠 Own House", value: "house" },
-        { label: "🚗 Car", value: "car" },
-      ] },
-    lifestyle: { type: "checkbox", label: "Lifestyle Preferences", required: true,
-      options: [
-        { label: "🥬 Vegetarian", value: "veg" },
-        { label: "🍖 Non-Vegetarian", value: "nonveg" },
-        { label: "🌱 Vegan", value: "vegan" },
-        { label: "🏋️ Fitness Enthusiast", value: "fitness" },
-        { label: "🚭 Non-Smoker", value: "nonsmoker" },
-      ] }
-  }
-};
 
 const RegisterPage = () => {
   const navigate = useNavigate();
@@ -155,81 +21,110 @@ const RegisterPage = () => {
   const [snackbar, setSnackbar] = useState({ open: false, message: "", severity: "success" });
 
   const [form, setForm] = useState({
-    first_name: "", last_name:"", date_of_birth:"", gender: "", marital_status: "", 
-    religion: "", subcaste: "", age: "", phone: "", occupation: "", interests: [],
-    languages: [], height: "", weight: "", religion: "",
-    education: "", expectations: [], lifestyle: [],
+    // Basic Info
+    firstName: "",
+    lastName: "",
+    dateOfBirth: "",
+    gender: "",
+    maritalStatus: "",
+    religion: "",
+    subcaste: "",
+    // Profile Details
+    phone: "",
+    occupation: "",
+    interests: [],
+    languages: [],
+    // Preferences
+    height: "",
+    weight: "",
+    partnerReligion: "",
+    education: "",
+    expectations: [],
+    lifestyle: []
   });
 
-  // Update completed steps based on validation
-  useEffect(() => {
-    const newCompletedSteps = [];
-    for (let i = 0; i <= activeStep; i++) {
-      if (isStepValidForIndex(i)) {
-        newCompletedSteps.push(i);
-      }
+  const [errors, setErrors] = useState({});
+
+  const steps = [
+    { name: "Basic Info", desc: "Personal information" },
+    { name: "Profile Details", desc: "Professional details" },
+    { name: "Preferences", desc: "Expectations" }
+  ];
+
+  const validateStep = () => {
+    const newErrors = {};
+    
+    if (activeStep === 0) {
+      if (!form.firstName.trim()) newErrors.firstName = "First name is required";
+      if (!form.lastName.trim()) newErrors.lastName = "Last name is required";
+      if (!form.dateOfBirth) newErrors.dateOfBirth = "Date of birth is required";
+      if (!form.gender) newErrors.gender = "Gender is required";
+      if (!form.maritalStatus) newErrors.maritalStatus = "Marital status is required";
+      if (!form.religion) newErrors.religion = "Religion is required";
+      if (!form.subcaste) newErrors.subcaste = "Subcaste is required";
+    } 
+    else if (activeStep === 1) {
+      if (!form.phone) newErrors.phone = "Phone number is required";
+      else if (!/^\d{10}$/.test(form.phone)) newErrors.phone = "Enter valid 10-digit phone number";
+      if (!form.occupation) newErrors.occupation = "Occupation is required";
     }
-    setCompletedSteps(newCompletedSteps);
-  }, [form, activeStep]);
+    else if (activeStep === 2) {
+      if (!form.height) newErrors.height = "Height is required";
+      else if (form.height < 100 || form.height > 250) newErrors.height = "Height must be between 100-250 cm";
+      if (!form.weight) newErrors.weight = "Weight is required";
+      else if (form.weight < 30 || form.weight > 200) newErrors.weight = "Weight must be between 30-200 kg";
+      if (!form.education) newErrors.education = "Education is required";
+    }
+    
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const getStepErrors = (stepIndex = activeStep) => {
-    const errors = [];
-    const currentStepConfig = formConfig[`step${stepIndex + 1}`];
+    const { name, value, type, checked } = e.target;
     
-    Object.entries(currentStepConfig).forEach(([fieldName, config]) => {
-      if (config.required) {
-        const value = form[fieldName];
-        
-        if (config.type === "checkbox") {
-          if (value.length === 0) {
-            errors.push(`${config.label} is required`);
-          }
-        } else if (!value || (typeof value === "string" && !value.trim())) {
-          errors.push(`${config.placeholder || fieldName} is required`);
-        } else if (config.type === "number" && config.min && config.max) {
-          const numValue = Number(value);
-          if (numValue < config.min || numValue > config.max) {
-            errors.push(`${config.placeholder} must be between ${config.min} and ${config.max}`);
-          }
-        }
+    if (type === "checkbox") {
+      const currentValues = form[name] || [];
+      if (checked) {
+        setForm({ ...form, [name]: [...currentValues, value] });
+      } else {
+        setForm({ ...form, [name]: currentValues.filter(v => v !== value) });
       }
-    });
-    
-    return errors;
+    } else {
+      setForm({ ...form, [name]: value });
+      if (errors[name]) {
+        setErrors({ ...errors, [name]: "" });
+      }
+    }
   };
 
-  const isStepValidForIndex = (stepIndex) => {
-    return getStepErrors(stepIndex).length === 0;
+  const handleNext = () => {
+    if (validateStep()) {
+      if (!completedSteps.includes(activeStep)) {
+        setCompletedSteps([...completedSteps, activeStep]);
+      }
+      
+      if (activeStep === steps.length - 1) {
+        handleSubmit();
+      } else {
+        setActiveStep(prev => prev + 1);
+      }
+    } else {
+      setSnackbar({
+        open: true,
+        message: "Please fill all required fields correctly",
+        severity: "warning"
+      });
+    }
   };
 
-  const isStepValid = () => {
-    return isStepValidForIndex(activeStep);
-  };
-
-  const canNavigateToStep = (stepIndex) => {
-    // Can always go to steps that are already completed or previous steps
-    if (stepIndex <= activeStep) return true;
-    
-    // Can only go to next step if current step is valid
-    if (stepIndex === activeStep + 1 && isStepValid()) return true;
-    
-    // Cannot skip ahead
-    return false;
+  const handleBack = () => {
+    setActiveStep(prev => prev - 1);
   };
 
   const handleStepClick = (index) => {
-    if (canNavigateToStep(index)) {
+    if (index <= activeStep || completedSteps.includes(index - 1)) {
       setActiveStep(index);
-    } else if (index > activeStep) {
-      setSnackbar({ 
-        open: true, 
-        message: `Please complete the current step (${steps[activeStep].name}) first before moving to ${steps[index].name}.`, 
-        severity: "warning" 
-      });
     }
   };
 
@@ -241,139 +136,302 @@ const RegisterPage = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      if (response.status === 200) {
-        setSnackbar({ open: true, message: "Registration successful! Redirecting...", severity: "success" });
+      
+      if (response.ok) {
+        setSnackbar({ 
+          open: true, 
+          message: "Registration successful! Redirecting...", 
+          severity: "success" 
+        });
         setTimeout(() => navigate("/home"), 2000);
       } else {
         const data = await response.json();
-        setSnackbar({ open: true, message: data.message || "Registration failed", severity: "error" });
+        setSnackbar({ 
+          open: true, 
+          message: data.message || "Registration failed", 
+          severity: "error" 
+        });
       }
     } catch {
-      setSnackbar({ open: true, message: "Something went wrong. Please try again.", severity: "error" });
+      setSnackbar({ 
+        open: true, 
+        message: "Something went wrong. Please try again.", 
+        severity: "error" 
+      });
     } finally {
       setLoading(false);
     }
   };
 
-  const handleNext = () => {
-    const errors = getStepErrors();
-    if (errors.length > 0) {
-      setSnackbar({ open: true, message: errors[0], severity: "warning" });
-      return;
-    }
-    if (activeStep === steps.length - 1) {
-      handleSubmit();
-    } else {
-      setActiveStep((prev) => prev + 1);
-    }
+  const handleCloseSnackbar = () => {
+    setSnackbar({ ...snackbar, open: false });
   };
 
-  const handleBack = () => setActiveStep((prev) => prev - 1);
-  const handleCloseSnackbar = () => setSnackbar({ ...snackbar, open: false });
-
-  // Update progress line height
-  useEffect(() => {
-    const stepList = document.querySelector('.step-list');
-    if (stepList) {
-      const completedCount = completedSteps.length;
-      const totalSteps = steps.length;
-      const progressPercentage = (completedCount / totalSteps) * 100;
-      
-      // Get the first step item's position
-      const firstStep = stepList.querySelector('.step-item');
-      const lastStep = stepList.querySelector('.step-item:last-child');
-      
-      if (firstStep && lastStep) {
-        const firstStepTop = firstStep.offsetTop + 17; // Half of step number height
-        const lastStepBottom = lastStep.offsetTop + 17;
-        const totalHeight = lastStepBottom - firstStepTop;
-        const progressHeight = (progressPercentage / 100) * totalHeight;
-        
-        const pseudoAfter = stepList.querySelector('::after');
-        if (pseudoAfter) {
-          stepList.style.setProperty('--progress-height', `${progressHeight}px`);
-        }
-      }
-    }
-  }, [completedSteps]);
-
-  const renderField = (fieldName, config) => {
-    if (config.type === "select") {
-      return (
-        <SelectField
-          key={fieldName}
-          name={fieldName}
-          value={form[fieldName]}
+  // Render Step 0
+  const renderBasicInfo = () => (
+    <div className="form-grid">
+      <div className="input-group">
+        <label>First Name <span className="required-star">*</span></label>
+        <input
+          type="text"
+          name="firstName"
+          className="input-field"
+          value={form.firstName}
           onChange={handleChange}
-          options={config.options}
-          required={config.required}
-          label={config.placeholder}
+          placeholder="Enter first name"
         />
-      );
-    } else if (config.type === "checkbox") {
-      return (
-        <CheckboxGroup
-          key={fieldName}
-          label={config.label}
-          values={form[fieldName]}
-          onChange={(val) => setForm({ ...form, [fieldName]: val })}
-          options={config.options}
-          required={config.required}
-        />
-      );
-    } else {
-      return (
-        <InputField
-          key={fieldName}
-          name={fieldName}
-          type={config.type}
-          placeholder={config.placeholder}
-          value={form[fieldName]}
+        {errors.firstName && <div className="field-error">{errors.firstName}</div>}
+      </div>
+
+      <div className="input-group">
+        <label>Last Name <span className="required-star">*</span></label>
+        <input
+          type="text"
+          name="lastName"
+          className="input-field"
+          value={form.lastName}
           onChange={handleChange}
-          required={config.required}
+          placeholder="Enter last name"
         />
-      );
-    }
-  };
+        {errors.lastName && <div className="field-error">{errors.lastName}</div>}
+      </div>
 
-  const renderStepContent = () => {
-    const currentStepConfig = formConfig[`step${activeStep + 1}`];
-    return Object.entries(currentStepConfig).map(([fieldName, config]) => 
-      renderField(fieldName, config)
-    );
-  };
+      <div className="input-group">
+        <label>Date of Birth <span className="required-star">*</span></label>
+        <input
+          type="date"
+          name="dateOfBirth"
+          className="input-field"
+          value={form.dateOfBirth}
+          onChange={handleChange}
+        />
+        {errors.dateOfBirth && <div className="field-error">{errors.dateOfBirth}</div>}
+      </div>
 
-  return (
-    <div className="register-container">
-      <div className="overlay" />
+      <div className="input-group">
+        <label>Gender <span className="required-star">*</span></label>
+        <select name="gender" className="input-field" value={form.gender} onChange={handleChange}>
+          <option value="">Select Gender</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+          <option value="other">Other</option>
+        </select>
+        {errors.gender && <div className="field-error">{errors.gender}</div>}
+      </div>
 
-      <div className="register-card">
-        <div className="register-sidebar">
-          <div className="step-list">
-            {steps.map((step, index) => (
-              <button
-                key={index}
-                className={`step-item 
-                  ${activeStep === index ? "step-active" : ""} 
-                  ${completedSteps.includes(index) ? "step-done" : ""}
-                  ${canNavigateToStep(index) ? "step-clickable" : ""}`}
-                onClick={() => handleStepClick(index)}
-                disabled={!canNavigateToStep(index)}
-              >
-                <div className="step-number">
-                  {completedSteps.includes(index) && index !== activeStep
-                    ? <CheckCircleOutline style={{ fontSize: 18 }} />
-                    : index + 1}
-                </div>
-                <div className="step-text">
-                  <span className="step-label">{step.name}</span>
-                  <span className="step-desc">{step.desc}</span>
-                </div>
-              </button>
+      <div className="input-group">
+        <label>Marital Status <span className="required-star">*</span></label>
+        <select name="maritalStatus" className="input-field" value={form.maritalStatus} onChange={handleChange}>
+          <option value="">Select Marital Status</option>
+          <option value="single">Single</option>
+          <option value="divorced">Divorced</option>
+          <option value="widowed">Widowed</option>
+        </select>
+        {errors.maritalStatus && <div className="field-error">{errors.maritalStatus}</div>}
+      </div>
+
+      <div className="input-group">
+        <label>Religion <span className="required-star">*</span></label>
+        <select name="religion" className="input-field" value={form.religion} onChange={handleChange}>
+          <option value="">Select Religion</option>
+          <option value="hindu">Hindu</option>
+          <option value="christian">Christian</option>
+        </select>
+        {errors.religion && <div className="field-error">{errors.religion}</div>}
+      </div>
+
+      <div className="input-group form-field-full">
+        <label>Subcaste <span className="required-star">*</span></label>
+        <select name="subcaste" className="input-field" value={form.subcaste} onChange={handleChange}>
+          <option value="">Select Subcaste</option>
+          <option value="karukku_pattaiyathar">Karukku Pattaiyathar</option>
+          <option value="melnattar">Melnattar</option>
+          <option value="nattathi_nadar">Nattathi Nadar</option>
+          <option value="kodikal_nadar">Kodikal Nadar</option>
+          <option value="kalla_nadar">Kalla Nadar</option>
+          <option value="gramani">Gramani</option>
+          <option value="chetty_nadar">Chetty Nadar</option>
+          <option value="pandya_vamsam_nadars">Pandya Vamsam Nadars</option>
+          <option value="kongu_nadar">Kongu Nadar</option>
+        </select>
+        {errors.subcaste && <div className="field-error">{errors.subcaste}</div>}
+      </div>
+    </div>
+  );
+
+  // Render Step 1
+  const renderProfileDetails = () => (
+    <div className="form-grid">
+      <div className="input-group">
+        <label>Phone Number <span className="required-star">*</span></label>
+        <input
+          type="tel"
+          name="phone"
+          className="input-field"
+          value={form.phone}
+          onChange={handleChange}
+          placeholder="10-digit mobile number"
+        />
+        {errors.phone && <div className="field-error">{errors.phone}</div>}
+      </div>
+
+      <div className="input-group">
+        <label>Occupation <span className="required-star">*</span></label>
+        <select name="occupation" className="input-field" value={form.occupation} onChange={handleChange}>
+          <option value="">Select Occupation</option>
+          <option value="engineer">Software Engineer</option>
+          <option value="doctor">Doctor</option>
+          <option value="teacher">Teacher</option>
+          <option value="business">Business</option>
+          <option value="student">Student</option>
+          <option value="other">Other</option>
+        </select>
+        {errors.occupation && <div className="field-error">{errors.occupation}</div>}
+      </div>
+
+      <div className="input-group form-field-full">
+        <div className="checkbox-group">
+          <div className="checkbox-label-main">Interests</div>
+          <div className="checkbox-options">
+            {["Travel", "Reading", "Movies", "Cooking", "Gaming"].map(interest => (
+              <label key={interest} className="checkbox-option">
+                <input
+                  type="checkbox"
+                  name="interests"
+                  value={interest.toLowerCase()}
+                  checked={form.interests.includes(interest.toLowerCase())}
+                  onChange={handleChange}
+                />
+                {interest}
+              </label>
             ))}
           </div>
         </div>
+      </div>
 
+      <div className="input-group form-field-full">
+        <div className="checkbox-group">
+          <div className="checkbox-label-main">Languages Known</div>
+          <div className="checkbox-options">
+            {["English", "Hindi", "Tamil", "Telugu", "Spanish"].map(lang => (
+              <label key={lang} className="checkbox-option">
+                <input
+                  type="checkbox"
+                  name="languages"
+                  value={lang.toLowerCase()}
+                  checked={form.languages.includes(lang.toLowerCase())}
+                  onChange={handleChange}
+                />
+                {lang}
+              </label>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  // Render Step 2
+  const renderPreferences = () => (
+    <div className="form-grid">
+      <div className="input-group">
+        <label>Height (cm) <span className="required-star">*</span></label>
+        <input
+          type="number"
+          name="height"
+          className="input-field"
+          value={form.height}
+          onChange={handleChange}
+          placeholder="150-200 cm"
+        />
+        {errors.height && <div className="field-error">{errors.height}</div>}
+      </div>
+
+      <div className="input-group">
+        <label>Weight (kg) <span className="required-star">*</span></label>
+        <input
+          type="number"
+          name="weight"
+          className="input-field"
+          value={form.weight}
+          onChange={handleChange}
+          placeholder="40-120 kg"
+        />
+        {errors.weight && <div className="field-error">{errors.weight}</div>}
+      </div>
+
+      <div className="input-group">
+        <label>Partner's Religion Preference</label>
+        <select name="partnerReligion" className="input-field" value={form.partnerReligion} onChange={handleChange}>
+          <option value="">No Preference</option>
+          <option value="hindu">Hindu</option>
+          <option value="christian">Christian</option>
+          <option value="muslim">Muslim</option>
+          <option value="sikh">Sikh</option>
+          <option value="buddhist">Buddhist</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+
+      <div className="input-group">
+        <label>Education <span className="required-star">*</span></label>
+        <select name="education" className="input-field" value={form.education} onChange={handleChange}>
+          <option value="">Select Education</option>
+          <option value="highschool">High School</option>
+          <option value="graduate">Bachelor's Degree</option>
+          <option value="pg">Master's Degree</option>
+          <option value="phd">PhD</option>
+          <option value="diploma">Diploma</option>
+        </select>
+        {errors.education && <div className="field-error">{errors.education}</div>}
+      </div>
+
+      <div className="input-group form-field-full">
+        <div className="checkbox-group">
+          <div className="checkbox-label-main">Expectations from Partner</div>
+          <div className="checkbox-options">
+            {["Good Job", "Family Oriented", "Financial Stability", "Own House", "Car Owner"].map(exp => (
+              <label key={exp} className="checkbox-option">
+                <input
+                  type="checkbox"
+                  name="expectations"
+                  value={exp.toLowerCase().replace(/ /g, '_')}
+                  checked={form.expectations.includes(exp.toLowerCase().replace(/ /g, '_'))}
+                  onChange={handleChange}
+                />
+                {exp}
+              </label>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="input-group form-field-full">
+        <div className="checkbox-group">
+          <div className="checkbox-label-main">Lifestyle Preferences</div>
+          <div className="checkbox-options">
+            {["Vegetarian", "Non-Vegetarian", "Vegan", "Fitness Enthusiast", "Non-Smoker"].map(life => (
+              <label key={life} className="checkbox-option">
+                <input
+                  type="checkbox"
+                  name="lifestyle"
+                  value={life.toLowerCase().replace(/ /g, '_')}
+                  checked={form.lifestyle.includes(life.toLowerCase().replace(/ /g, '_'))}
+                  onChange={handleChange}
+                />
+                {life}
+              </label>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="register-container">
+      <div className="register-card">
+        {/* Main Content */}
         <div className="register-content">
           <div className="register-scrollable">
             <div className="content-header">
@@ -386,41 +444,40 @@ const RegisterPage = () => {
             </div>
 
             <div className="form-section">
-              <FormWrapper>
-                {renderStepContent()}
-              </FormWrapper>
+              {activeStep === 0 && renderBasicInfo()}
+              {activeStep === 1 && renderProfileDetails()}
+              {activeStep === 2 && renderPreferences()}
             </div>
-          </div>
+            <div className="button-group">
+              <button
+                className="btn-back"
+                disabled={activeStep === 0 || loading}
+                onClick={handleBack}
+              >
+                <ArrowBack style={{ fontSize: 18 }} />
+                Back
+              </button>
 
-          <div className="button-group">
-            <button
-              className="btn-back"
-              disabled={activeStep === 0 || loading}
-              onClick={handleBack}
-            >
-              <ArrowBack style={{ fontSize: 18 }} />
-              Back
-            </button>
-
-            <button
-              className="btn-next"
-              disabled={!isStepValid() || loading}
-              onClick={handleNext}
-            >
-              {loading ? (
-                <CircularProgress size={20} style={{ color: "#fff" }} />
-              ) : activeStep === steps.length - 1 ? (
-                <>
-                  <LockOutlined style={{ fontSize: 18 }} />
-                  Submit Registration
-                </>
-              ) : (
-                <>
-                  Next
-                  <ArrowForward style={{ fontSize: 18 }} />
-                </>
-              )}
-            </button>
+              <button
+                className="btn-next"
+                disabled={loading}
+                onClick={handleNext}
+              >
+                {loading ? (
+                  <CircularProgress size={20} style={{ color: "#fff" }} />
+                ) : activeStep === steps.length - 1 ? (
+                  <>
+                    <LockOutlined style={{ fontSize: 18 }} />
+                    Submit
+                  </>
+                ) : (
+                  <>
+                    Next
+                    <ArrowForward style={{ fontSize: 18 }} />
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -431,7 +488,7 @@ const RegisterPage = () => {
         onClose={handleCloseSnackbar}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
       >
-        <Alert onClose={handleCloseSnackbar} severity={snackbar.severity} sx={{ width: "100%", borderRadius: "12px" }}>
+        <Alert onClose={handleCloseSnackbar} severity={snackbar.severity} sx={{ borderRadius: "12px" }}>
           {snackbar.message}
         </Alert>
       </Snackbar>
